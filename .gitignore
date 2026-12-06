@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+tests/runtime/
+tests/artifacts/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*

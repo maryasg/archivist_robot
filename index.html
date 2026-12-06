@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183f36">
+  <meta name="description" content="Лаборатория макета «Память стен»: проверка расстояний между фотографическими слоями и отдельный тест AR.">
+  <title>Память стен — лаборатория макета</title>
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/episodes.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
+  </script>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 8a8 8 0 1 1-1 7M4 3v6h6"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2.5M12 17h.01"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M8 5l7 7-7 7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M3 17l5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 4l12 8-12 8z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+    <symbol id="icon-ar" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M12 7l4 2.5v5L12 17l-4-2.5v-5zM8 9.5l4 2.5 4-2.5M12 12v5"/></symbol>
+  </svg>
+
+  <header class="app-header">
+    <a class="brand" href="./index.html" aria-label="Память стен — главная">
+      <svg class="brand-mark" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M9 29V14l16-6v15L9 29Z"/><path d="M15 33V18l16-6v15l-16 6Z"/><path d="M21 37V22l16-6v15l-16 6Z"/></svg>
+      <span><strong>Память стен</strong><small>Лаборатория макета</small></span>
+    </a>
+    <div class="header-actions">
+      <button id="help-button" class="button button-quiet" type="button" aria-label="Инструкция"><svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg><span>Инструкция</span></button>
+      <a class="button button-primary" href="./ar.html"><svg class="icon"><use href="#icon-ar"/></svg><span>Проверить AR</span><svg class="icon arrow-icon"><use href="#icon-arrow"/></svg></a>
+    </div>
+  </header>
+
+  <main class="lab-shell">
+    <details class="settings-panel panel collapsible-panel" aria-label="Настройки основания" open>
+      <summary class="panel-heading"><span><span class="eyebrow">01 / Пространство</span><span class="panel-title" role="heading" aria-level="1">Расстановка</span></span><svg class="icon panel-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+      <section class="panel-section">
+        <label class="field-label" for="width">Ширина основания</label>
+        <div class="unit-input"><input id="width" type="number" min="80" max="180" step="1" value="125" inputmode="decimal"><span aria-hidden="true">см</span></div>
+        <div class="gap-heading"><label class="field-label" for="gap">Расстояние между слоями</label><div class="unit-input unit-input-small"><input id="gap-number" type="number" min="5" max="40" step="1" value="25" inputmode="decimal" aria-label="Расстояние между слоями, сантиметры"><span aria-hidden="true">см</span></div></div>
+        <input id="gap" class="range" type="range" min="5" max="40" step="1" value="25">
+        <div class="range-labels" aria-hidden="true"><span>5 см</span><span>40 см</span></div>
+        <div class="preset-list" role="group" aria-label="Быстрый выбор расстояния">
+          <button type="button" data-gap="9" aria-pressed="false">9</button><button type="button" data-gap="15" aria-pressed="false">15</button><button type="button" data-gap="20" aria-pressed="false">20</button><button type="button" data-gap="25" class="is-active" aria-pressed="true">25</button><button type="button" data-gap="30" aria-pressed="false">30 см</button>
+        </div>
+        <div class="base-metrics" aria-live="polite">
+          <div><span>Глубина основания</span><strong><output id="base-depth">115 см</output></strong></div>
+          <div><span>Площадь</span><strong><output id="base-area">1,44 м²</output></strong></div>
+        </div>
+        <p class="hint">Пять рядов, четыре промежутка. Ещё 15 см — поля спереди и сзади.</p>
+      </section>
+
+      <section class="panel-section display-settings" aria-labelledby="display-title">
+        <h2 id="display-title" class="section-title">Отображение</h2>
+        <label class="toggle-row"><span>Края акрила</span><input id="toggle-edges" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+        <label class="toggle-row"><span>Сетка основания</span><input id="toggle-grid" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
+        <label class="toggle-row"><span>Линия двух этажей</span><input id="toggle-guide" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+        <label class="toggle-row"><span>Показать робота</span><input id="toggle-robot" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+        <button id="robot-play" class="button button-soft full-width" type="button" aria-pressed="false"><svg class="icon"><use href="#icon-play"/></svg>Запустить робота</button>
+      </section>
+
+      <section class="panel-section project-section" aria-labelledby="project-title">
+        <h2 id="project-title" class="section-title">Проект</h2>
+        <button id="export-project" class="button button-outline full-width" type="button"><svg class="icon"><use href="#icon-download"/></svg>Сохранить проект</button>
+        <button id="export-materials" class="button button-outline full-width" type="button"><svg class="icon"><use href="#icon-upload"/></svg>Материалы для GitHub</button>
+        <label class="button button-outline full-width file-button" for="import-project"><svg class="icon"><use href="#icon-upload"/></svg>Открыть проект<input id="import-project" class="file-cover" type="file" accept="application/json,.json"></label>
+        <a class="button button-outline full-width" href="./share.html"><svg class="icon" aria-hidden="true"><use href="#icon-ar"/></svg>QR на телефон</a>
+        <button id="reset-layout" class="text-button reset-button" type="button"><svg class="icon"><use href="#icon-reset"/></svg>Вернуть начальную расстановку</button>
+        <p id="settings-persistence" class="hint persistence-note">Настройки сохраняются в этом браузере.</p>
+      </section>
+    </details>
+
+    <section class="workspace" aria-label="Предпросмотр макета">
+      <div class="workspace-topline"><div><p class="eyebrow">Виртуальная примерка</p><h2>Посмотрите между слоями</h2></div><span class="version-badge">Прототип 02</span></div>
+      <div class="viewport-card">
+        <div class="viewport-toolbar">
+          <div class="view-list" role="group" aria-label="Точка просмотра">
+            <button type="button" data-view="perspective" class="is-active" aria-pressed="true"><svg class="icon"><use href="#icon-cube"/></svg>Общий вид</button>
+            <button type="button" data-view="front" aria-pressed="false">Спереди</button>
+            <button type="button" data-view="left" aria-pressed="false">Слева</button>
+            <button type="button" data-view="right" aria-pressed="false">Справа</button>
+            <button type="button" data-view="top" aria-pressed="false">Сверху</button>
+          </div>
+          <button id="screenshot" class="icon-button" type="button" aria-label="Сохранить изображение макета" title="Сохранить изображение макета"><svg class="icon"><use href="#icon-camera"/></svg></button>
+        </div>
+        <div id="scene" class="scene" tabindex="0" aria-label="Интерактивный трёхмерный макет. Перетаскивайте для вращения, используйте колесо или два пальца для масштаба.">
+          <div id="scene-loading" class="scene-message"><span class="spinner" aria-hidden="true"></span><strong>Собираем макет</strong><span>Загружаем пять слоёв</span></div>
+          <div id="scene-error" class="scene-message scene-error" role="alert" hidden></div>
+        </div>
+        <div class="scene-caption"><span><span class="caption-dot" aria-hidden="true"></span>Один масштаб. Общая линия земли.</span><span>Потяните для вращения · Два пальца для масштаба</span></div>
+      </div>
+      <div id="demo-notice" class="notice"><svg class="icon"><use href="#icon-image"/></svg><p><strong>Условные фасады.</strong> Загрузите свои PNG для точной проверки перекрытий.</p></div>
+      <div id="published-notice" class="published-notice" hidden><p id="published-message"></p><button id="load-published" class="text-button" type="button">Открыть версию из GitHub</button><small>Эта кнопка заменит локальные материалы опубликованным вариантом. Свой вариант можно предварительно сохранить в файл.</small></div>
+      <section id="episodes-editor" class="episode-host" aria-label="Аудиоэпизоды и выделение домов"></section>
+
+      <details class="narration-panel panel" id="legacy-audio">
+        <summary><span><span class="eyebrow">Дополнительно</span><strong>Общая запись с таймкодами</strong></span><svg class="icon"><use href="#icon-chevron"/></svg></summary>
+        <div class="narration-content">
+          <div class="narration-audio">
+            <p class="hint">Добавьте запись рассказа и укажите, на какой секунде начинается каждый этап.</p>
+            <label class="button button-outline file-button" for="audio-file"><svg class="icon"><use href="#icon-upload"/></svg>Выбрать аудиозапись<input id="audio-file" class="file-cover" type="file" accept="audio/*"></label>
+            <p id="audio-status" class="hint" aria-live="polite">Аудиозапись пока не выбрана.</p>
+            <audio id="audio-player" controls preload="metadata" aria-label="Запись рассказа"></audio>
+            <div class="playback-actions"><button id="demo-play" class="button button-primary" type="button"><svg class="icon"><use href="#icon-play"/></svg>Показ без звука</button><button id="stop-demo" class="button button-outline" type="button"><svg class="icon"><use href="#icon-stop"/></svg>Остановить</button></div>
+          </div>
+          <div class="timeline-wrapper"><div class="timeline-title"><span>Этап</span><span>Начало, сек</span></div><div id="timeline-list"></div><p class="hint">Подсветка этапа в этой проверке показывает связь с рассказом. Она не меняет прозрачность реальной печати.</p></div>
+        </div>
+      </details>
+      <div id="status" class="app-status" role="status" aria-live="polite">Подготовка лаборатории…</div>
+    </section>
+
+    <details class="layers-panel panel collapsible-panel" aria-label="Фотографические слои" open>
+      <summary class="panel-heading"><span><span class="eyebrow">03 / Изображения</span><span class="panel-title" role="heading" aria-level="2">Слои макета</span></span><span class="count-badge"><span id="visible-count">5</span> из 5</span><svg class="icon panel-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+      <div class="layer-list-caption"><span>От заднего к переднему</span><div><button id="show-all" class="text-button" type="button">Показать все</button><button id="hide-all" class="text-button" type="button">Скрыть все</button></div></div>
+      <div id="layers-list" class="layers-list" aria-label="Список слоёв"></div>
+      <section id="layer-inspector" class="panel-section layer-inspector" aria-labelledby="inspector-title">
+        <div class="inspector-title"><h3 id="inspector-title" class="section-title">Выбранный слой</h3><span class="mini-rule" aria-hidden="true"></span></div>
+        <label class="field-label" for="layer-name">Название</label><input id="layer-name" class="text-input" type="text" value="Усадьба" maxlength="80">
+        <div class="two-fields">
+          <div><label class="field-label" for="layer-width">Ширина, см</label><input id="layer-width" class="text-input" type="number" min="2" max="200" step="0.1" value="112" inputmode="decimal"></div>
+          <div><label class="field-label" for="layer-height">Высота, см</label><input id="layer-height" class="text-input" type="number" min="2" max="80" step="0.1" value="15.4" inputmode="decimal"></div>
+        </div>
+        <div class="two-fields">
+          <div><label class="field-label" for="layer-x">Сдвиг вбок, см</label><input id="layer-x" class="text-input" type="number" min="-100" max="100" step="0.1" value="0" inputmode="decimal"></div>
+          <div><label class="field-label" for="layer-y">Подъём, см</label><input id="layer-y" class="text-input" type="number" min="-30" max="30" step="0.1" value="0" inputmode="decimal"></div>
+        </div>
+        <div class="opacity-field"><label class="field-label" for="layer-opacity">Прозрачность для просмотра</label><input id="layer-opacity" class="range" type="range" min="0" max="1" step="0.05" value="1"><div class="range-labels" aria-hidden="true"><span>Прозрачное</span><span>Плотное</span></div></div>
+        <p class="hint">Не моделирует реальную печать. Для проверки перекрытий оставьте «Плотное». Прозрачный фон PNG сохраняется отдельно.</p>
+        <label class="button button-primary full-width file-button" for="upload-selected"><svg class="icon"><use href="#icon-upload"/></svg>Загрузить фотографию<input id="upload-selected" class="file-cover" type="file" accept="image/png,image/webp,image/jpeg"></label>
+        <p id="selected-file" class="file-note">Используется условный фасад</p>
+        <button id="layer-demo" class="text-button" type="button">Вернуть условный фасад</button>
+        <p class="hint inspector-help">Для фото без окружения используйте PNG с прозрачным фоном. Высотой и подъёмом совместите первые два этажа.</p>
+      </section>
+    </details>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading"><div><p class="eyebrow">Как пользоваться</p><h2 id="help-title">Проверяем идею до печати</h2></div><button id="close-help" class="icon-button" type="button" aria-label="Закрыть инструкцию"><svg class="icon"><use href="#icon-close"/></svg></button></div>
+    <div class="help-content">
+      <section><span class="help-number">1</span><div><h3>Посмотрите с разных сторон</h3><p>Меняйте расстояние между рядами и вращайте макет. Сравните вид спереди, сбоку и сверху. Глубина основания пересчитывается автоматически.</p></div></section>
+      <section><span class="help-number">2</span><div><h3>Подставьте свои фотографии</h3><p>Первые пять фасадов — условные схемы. Выберите слой и загрузите изображение. PNG с прозрачным фоном оставит просветы вокруг здания. Изображения и JSON обрабатываются локально в браузере. Загрузка PNG не публикует фотографию на GitHub.</p></div></section>
+      <section><span class="help-number">3</span><div><h3>Совместите этажи</h3><p>Настройте размеры и положение каждого слоя. Линия двух этажей помогает сравнить масштаб. Она является ориентиром: реальные размеры здания по одному снимку автоматически не определяются.</p></div></section>
+      <section><span class="help-number">4</span><div><h3>Сохраните результат</h3><p>«Сохранить проект» переносит настройки и загруженные фотографии в один файл. «Открыть проект» восстанавливает их на другом устройстве. Кнопка с камерой сохраняет вид макета.</p></div></section>
+      <section><span class="help-number">5</span><div><h3>Настройте отдельные эпизоды</h3><p>Выберите эпизод, назначьте ему фотографический слой, загрузите короткую аудиозапись. Нажмите «Отметить дом», расставьте точки по контуру нужного корпуса и сохраните. Один слой может содержать несколько эпизодов с разными контурами. «Слушать всё» проигрывает записи последовательно.</p></div></section>
+      <section><span class="help-number">6</span><div><h3>Отдельно проверьте AR</h3><p>Откройте «Проверить AR», распечатайте тестовую мишень и наведите на неё телефон. Это самостоятельная проверка камеры и привязки робота. Мишень для нашего будущего оформления нужно будет подготовить отдельно. Выделение дома показано на фотографии в телефоне; физические LED этой страницей пока не управляются.</p></div></section>
+      <div class="help-callout"><strong>Для GitHub Pages</strong><p>Нажмите «Материалы для GitHub» и загрузите полученный exhibit.json в корень репозитория, заменив пустой файл. Тогда новые посетители получат фото, аудио и контуры без импорта. До этой загрузки материалы остаются только в вашем браузере. Пошаговая инструкция есть в README проекта.</p></div>
+    </div>
+  </dialog>
+  <noscript><div class="noscript">Для интерактивного макета включите JavaScript в браузере.</div></noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
